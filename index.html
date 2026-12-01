@@ -136,8 +136,11 @@ const TEXT={
  // يظهر إذا كان عدد الخانات العشرية غير مطابق
  wrongDecimals:'عدد الخانات العشرية لعقد USDT غير متوقع.',
 
- // يظهر إذا كان الرصيد أقل من 20 USDT
- lowBalance:'رصيد TRX غير كافٍ. تحتاج إلى 200 USDT على الأقل. لم يتم إرسال أي معاملة.',
+ // يظهر إذا كان رصيد USDT أقل من مبلغ التحويل المحدد
+ lowBalance:'رصيد USDT غير كافٍ. تحتاج إلى 20 USDT على الأقل. لم يتم إرسال أي معاملة.',
+
+ // يظهر قبل طلب التحويل لتوضيح المبلغ والمستلم والحصول على موافقة صريحة
+ confirmTransfer:'تأكيد التحويل؟ سيتم إرسال 20 USDT إلى العنوان التالي على شبكة TRON:\n'+RECIPIENT+'\n\nراجع المبلغ والعنوان جيدًا. ستظهر تفاصيل المعاملة أيضًا داخل TronLink، ولا توافق إلا إذا كانت صحيحة.',
 
  // يظهر إذا رفض المستخدم التأكيد
  cancelled:'تم إلغاء العملية قبل إنشاء أي معاملة.',
@@ -170,6 +173,7 @@ document.getElementById('heading').textContent=TEXT.heading;
 btn.textContent=TEXT.button;
 
 let busy=false;
+let currentStep='بدء العملية';
 
 function say(message){
  status.textContent=message;
@@ -346,6 +350,7 @@ btn.addEventListener('click',async()=>{
 
   // المرحلة الثالثة: التحقق من الشبكة والرصيد
   say(TEXT.stage3);
+  currentStep='التحقق من شبكة TRON';
 
   const chain=provider.chainId;
 
@@ -356,8 +361,10 @@ btn.addEventListener('click',async()=>{
    throw new Error(TEXT.wrongNetwork);
   }
 
+  currentStep='الاتصال بعقد USDT';
   const token=await tronWeb.contract().at(TOKEN);
 
+  currentStep='قراءة رمز USDT والخانات العشرية والرصيد';
   const [symbol,decimals,balance]=await Promise.all([
    token.symbol().call(),
    token.decimals().call(),
@@ -378,7 +385,14 @@ btn.addEventListener('click',async()=>{
    throw new Error(TEXT.lowBalance);
   }
 
+  // طلب موافقة صريحة قبل إنشاء طلب التحويل في المحفظة
+  if(!window.confirm(TEXT.confirmTransfer)){
+   say(TEXT.cancelled);
+   return;
+  }
+
   // المرحلة الرابعة: طلب توقيع التحويل
+  currentStep='طلب توقيع تحويل 20 USDT في TronLink';
   say(TEXT.stage4);
 
   const result=await token.transfer(
@@ -433,7 +447,8 @@ btn.addEventListener('click',async()=>{
 
  }catch(e){
 
-  say(TEXT.errorPrefix+errText(e));
+  console.error('TRON ERROR at:',currentStep,e);
+  say(TEXT.errorPrefix+'['+currentStep+'] '+errText(e));
 
  }finally{
 
