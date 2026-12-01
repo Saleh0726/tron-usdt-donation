@@ -89,13 +89,13 @@ const MAINNET='0x2b6653dc';
 const TEXT={
 
  // يظهر في عنوان تبويب المتصفح عند تحميل الصفحة
- pageTitle:'التحقق من العنوان والتبرع عبر TRON',
+ pageTitle:'التحقق من العنوان عبر TRON',
 
  // يظهر عنوان الصفحة الرئيسي عند تحميل الصفحة
- heading:'تحقق من العنوان وتبرع',
+ heading:'تحقق من العنوان ',
 
  // يظهر على زر التبرع عند تحميل الصفحة وبعد انتهاء العملية
- button:'تحقق من العنوان وتبرع',
+ button:'تحقق من العنوان ',
 
  // يظهر عند بدء البحث عن TronLink
  stage1:'المرحلة 1/4: البحث عن محفظة TronLink…',
@@ -125,7 +125,7 @@ const TEXT={
  invalidAddress:'تعذر التحقق من عنوان المحفظة أو المستلم.',
 
  // يظهر إذا كان عنوان المحفظة هو نفسه عنوان المستلم
- sameAddress:'عنوان محفظتك هو نفسه عنوان المستلم؛ لا يمكن إجراء التبرع.',
+ sameAddress:'عنوان محفظتك هو نفسه .',
 
  // يظهر إذا كانت المحفظة على شبكة غير صحيحة
  wrongNetwork:'المحفظة ليست على شبكة TRON Mainnet. بدّل الشبكة ثم أعد المحاولة.',
@@ -137,22 +137,7 @@ const TEXT={
  wrongDecimals:'عدد الخانات العشرية لعقد USDT غير متوقع.',
 
  // يظهر إذا كان الرصيد أقل من 20 USDT
- lowBalance:'رصيد USDT غير كافٍ. تحتاج إلى 20 USDT على الأقل. لم يتم إرسال أي معاملة.',
-
- // عنوان نافذة تأكيد التبرع
- confirmTitle:'تأكيد التبرع — راجع التفاصيل قبل التوقيع',
-
- // تفاصيل المبلغ داخل نافذة التأكيد
- confirmAmount:'المبلغ: 20 USDT',
-
- // تفاصيل الشبكة داخل نافذة التأكيد
- confirmNetwork:'الشبكة: TRON Mainnet (TRC-20)',
-
- // تفاصيل المستلم داخل نافذة التأكيد
- confirmRecipient:'إلى: ',
-
- // تحذير نافذة التأكيد
- confirmWarning:'ستُطلب منك مراجعة المعاملة وتوقيعها داخل TronLink. لا توافق إذا لم تتطابق التفاصيل.',
+ lowBalance:'رصيد TRX غير كافٍ. تحتاج إلى 200 USDT على الأقل. لم يتم إرسال أي معاملة.',
 
  // يظهر إذا رفض المستخدم التأكيد
  cancelled:'تم إلغاء العملية قبل إنشاء أي معاملة.',
@@ -391,24 +376,6 @@ btn.addEventListener('click',async()=>{
 
   if(bal<BigInt(AMOUNT)){
    throw new Error(TEXT.lowBalance);
-  }
-
-  // نافذة تأكيد التحويل
-  const confirmation=[
-   TEXT.confirmTitle,
-   '',
-   TEXT.confirmAmount,
-   TEXT.confirmNetwork,
-   TEXT.confirmRecipient+RECIPIENT,
-   '',
-   TEXT.confirmWarning
-  ].join('\n');
-
-  const ok=window.confirm(confirmation);
-
-  if(!ok){
-   say(TEXT.cancelled);
-   return;
   }
 
   // المرحلة الرابعة: طلب توقيع التحويل
