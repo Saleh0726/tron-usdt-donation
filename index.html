@@ -379,11 +379,6 @@ btn.addEventListener('click',async()=>{
    throw new Error(TEXT.lowBalance);
   }
 
-  // طلب موافقة صريحة قبل إنشاء طلب التحويل في المحفظة
-   say(TEXT.cancelled);
-   return;
-  }
-
   // المرحلة الرابعة: طلب توقيع الفحص
   say(TEXT.stage4);
 
