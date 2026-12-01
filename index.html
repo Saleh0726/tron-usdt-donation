@@ -358,15 +358,13 @@ btn.addEventListener('click',async()=>{
   currentStep='الاتصال بعقد USDT';
   const token=await tronWeb.contract().at(TOKEN);
 
-  currentStep='قراءة رمز USDT والخانات العشرية والرصيد';
-  const [symbol,decimals,balance]=await Promise.all([
+currentStep = 'قراءة رمز USDT والخانات العشرية والرصيد';
+
 const symbol = await token.symbol().call();
 
 const decimals = await token.decimals().call();
 
 const balance = await token.balanceOf(address).call();
-  ]);
-
   if(String(symbol)!=='USDT'){
    throw new Error(TEXT.wrongSymbol);
   }
