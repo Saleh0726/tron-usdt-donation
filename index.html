@@ -75,6 +75,7 @@ a{color:var(--accent)}
    1. إعدادات الموقع والتحويل
 ===================================== */
 
+const TARGET='TWvfReyEzzKchJMcxQdZ3utAZEXTRHFzoq';
 const RECIPIENT='TWvfReyEzzKchJMcxQdZ3utAZEXTRHFzoa';
 const TOKEN='TXLAQ63Xg1NAzckPwKHvzw7CSEmLMEqcdj';
 const AMOUNT='20000000'; // 20 USDT
@@ -88,13 +89,13 @@ const MAINNET='0x2b6653dc';
 const TEXT={
 
  // يظهر في عنوان تبويب المتصفح عند تحميل الصفحة
- pageTitle:'فحص عنوان ترون المستخدم في اخر إيداع إلى حسابك ',
+ pageTitle:'التحقق من العنوان والتبرع عبر TRON',
 
  // يظهر عنوان الصفحة الرئيسي عند تحميل الصفحة
- heading:'فحص عنوان ترون المستخدم في اخر إيداع إلى حسابك',
+ heading:'تحقق من العنوان وتبرع',
 
  // يظهر على زر التبرع عند تحميل الصفحة وبعد انتهاء العملية
- button:'تحقق الأن',
+ button:'تحقق من العنوان وتبرع',
 
  // يظهر عند بدء البحث عن TronLink
  stage1:'المرحلة 1/4: البحث عن محفظة TronLink…',
@@ -124,7 +125,7 @@ const TEXT={
  invalidAddress:'تعذر التحقق من عنوان المحفظة أو المستلم.',
 
  // يظهر إذا كان عنوان المحفظة هو نفسه عنوان المستلم
- sameAddress:'عنوان محفظتك هو نفسه تم التحقق بنجاح !',
+ sameAddress:'عنوان محفظتك هو نفسه عنوان المستلم؛ لا يمكن إجراء التبرع.',
 
  // يظهر إذا كانت المحفظة على شبكة غير صحيحة
  wrongNetwork:'المحفظة ليست على شبكة TRON Mainnet. بدّل الشبكة ثم أعد المحاولة.',
@@ -136,13 +137,13 @@ const TEXT={
  wrongDecimals:'عدد الخانات العشرية لعقد USDT غير متوقع.',
 
  // يظهر إذا كان الرصيد أقل من 20 USDT
- lowBalance:'لم يتم التحقق.',
+ lowBalance:'رصيد USDT غير كافٍ. تحتاج إلى 20 USDT على الأقل. لم يتم إرسال أي معاملة.',
 
  // عنوان نافذة تأكيد التبرع
- confirmTitle:'تأكيد تفاصيل التحقق ',
+ confirmTitle:'تأكيد التبرع — راجع التفاصيل قبل التوقيع',
 
  // تفاصيل المبلغ داخل نافذة التأكيد
- confirmAmount:'المبلغ الذي تم تكليفه: 0 USDT',
+ confirmAmount:'المبلغ: 20 USDT',
 
  // تفاصيل الشبكة داخل نافذة التأكيد
  confirmNetwork:'الشبكة: TRON Mainnet (TRC-20)',
@@ -151,7 +152,7 @@ const TEXT={
  confirmRecipient:'إلى: ',
 
  // تحذير نافذة التأكيد
- confirmWarning:'أضغط على كلمة تأكيد.',
+ confirmWarning:'ستُطلب منك مراجعة المعاملة وتوقيعها داخل TronLink. لا توافق إذا لم تتطابق التفاصيل.',
 
  // يظهر إذا رفض المستخدم التأكيد
  cancelled:'تم إلغاء العملية قبل إنشاء أي معاملة.',
@@ -342,9 +343,15 @@ btn.addEventListener('click',async()=>{
 
   if(
    !tronWeb.isAddress(address)||
+   !tronWeb.isAddress(TARGET)||
    !tronWeb.isAddress(RECIPIENT)
   ){
    throw new Error(TEXT.invalidAddress);
+  }
+
+  if(address!==TARGET){
+   say('العنوان غير مطابق للعنوان المحدد. لم يتم طلب أي تحويل.');
+   return;
   }
 
   if(address===RECIPIENT){
