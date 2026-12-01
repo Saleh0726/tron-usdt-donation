@@ -33,6 +33,42 @@ async function callConstant(address, selector, parameter = '') {
   return data.constant_result[0];
 }
 
+// TRC20 string return values are ABI-encoded as offset + length + UTF-8 bytes.
+// Some contracts instead return a fixed bytes32 value, so support that too.
+function decodeAbiString(hex) {
+  if (typeof hex !== 'string' || !/^(?:[0-9a-fA-F]{2})+$/.test(hex)) {
+    throw new Error('استجابة رمز العملة من العقد ليست بصيغة hex صحيحة');
+  }
+
+  const value = hex.toLowerCase();
+
+  if (value.length >= 128) {
+    const offset = Number(BigInt('0x' + value.slice(0, 64))) * 2;
+
+    if (
+      Number.isSafeInteger(offset) &&
+      offset >= 64 &&
+      offset + 64 <= value.length
+    ) {
+      const byteLength = Number(BigInt('0x' + value.slice(offset, offset + 64)));
+      const start = offset + 64;
+      const end = start + byteLength * 2;
+
+      if (
+        Number.isSafeInteger(byteLength) &&
+        byteLength >= 0 &&
+        end <= value.length
+      ) {
+        return Buffer.from(value.slice(start, end), 'hex').toString('utf8');
+      }
+    }
+  }
+
+  // Fallback for bytes32-style symbol responses.
+  const fixed = value.replace(/(00)+$/, '');
+  return Buffer.from(fixed, 'hex').toString('utf8');
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
@@ -57,6 +93,8 @@ module.exports = async function handler(req, res) {
 
   try {
     const symbolHex = await callConstant(address, 'symbol()');
+    const symbol = decodeAbiString(symbolHex);
+
     await new Promise(resolve => setTimeout(resolve, 200));
 
     const decimalsHex = await callConstant(address, 'decimals()');
@@ -65,8 +103,6 @@ module.exports = async function handler(req, res) {
     const parameter = addressHex.slice(2).toLowerCase().padStart(64, '0');
     const balanceHex = await callConstant(address, 'balanceOf(address)', parameter);
 
-    const cleanSymbol = symbolHex.replace(/(00)+$/, '');
-    const symbol = Buffer.from(cleanSymbol, 'hex').toString('utf8');
     const decimals = Number(BigInt('0x' + decimalsHex));
     const balance = BigInt('0x' + balanceHex).toString();
 
