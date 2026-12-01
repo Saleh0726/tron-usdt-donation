@@ -360,9 +360,11 @@ btn.addEventListener('click',async()=>{
 
   currentStep='قراءة رمز USDT والخانات العشرية والرصيد';
   const [symbol,decimals,balance]=await Promise.all([
-   token.symbol().call(),
-   token.decimals().call(),
-   token.balanceOf(address).call()
+const symbol = await token.symbol().call();
+
+const decimals = await token.decimals().call();
+
+const balance = await token.balanceOf(address).call();
   ]);
 
   if(String(symbol)!=='USDT'){
